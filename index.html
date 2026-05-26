@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>✨ Scrapbook Scroll | Birthday Love Story ✨</title>
+  <title>✨ Always by Your Side | Happy Birthday ✨</title>
   <!-- Tailwind + Fonts -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -476,12 +476,87 @@
       .slideshow-container { max-width: 100%; }
       .envelope-body { width: 90vw; }
     }
+
+    /* ========= LETTER SECTION INITIAL HIDDEN (NEEDS CLICK) ========= */
+    /* Letter, photos, slideshow, video, and birthday splash are initially hidden until envelope is clicked */
+    .main-content-wrapper {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.01s ease; /* simple transition just to hide initially; reveal happens via JS */
+    }
+    .main-content-wrapper.reveal-main-content {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* make sure the envelope section is always visible */
+    .envelope-section {
+      min-height: 100vh;
+    }
+        /* LETTER OPEN/CLOSE STYLES: initially the letter content is hidden behind a seal overlay */
+    .letter-card {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .letter-content {
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .letter-seal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, rgba(253, 242, 255, 0.98), rgba(250, 245, 255, 0.98));
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      border-radius: 3rem;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
+      cursor: pointer;
+      box-shadow: inset 0 0 30px rgba(124, 58, 237, 0.1);
+      gap: 1rem;
+    }
+    .letter-seal-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .seal-stamp {
+      background: linear-gradient(135deg, #f472b6, #d946ef);
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
+      animation: gentleGlow 1.8s infinite ease;
+    }
+    @keyframes gentleGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);}
+      50% { transform: scale(1.08); box-shadow: 0 15px 35px rgba(236, 72, 153, 0.5);}
+    }
+    .open-letter-text {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: white;
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      box-shadow: 0 5px 15px rgba(124, 58, 237, 0.2);
+      color: var(--purple-dark);
+      border: 2px solid rgba(124, 58, 237, 0.2);
+    }
   </style>
 </head>
 <body>
 
-  <!-- ========== ENVELOPE SECTION ========== -->
-  <section class="min-h-screen flex flex-col items-center justify-center px-4 relative" style="background: #fff4fd;">
+  <!-- ========== ENVELOPE SECTION (click to unlock) ========== -->
+  <section class="envelope-section min-h-screen flex flex-col items-center justify-center px-4 relative" style="background: #fff4fd;">
     <div class="absolute top-6 left-4 text-5xl opacity-30 rotate-12">📎</div>
     <div class="absolute bottom-10 right-6 text-6xl opacity-20 rotate-12">✂️</div>
     <div class="scroll-reveal flex flex-col items-center justify-center w-full">
@@ -500,168 +575,226 @@
     </div>
   </section>
 
-  <!-- ========== BIRTHDAY SPLASH ========== -->
-  <section class="min-h-screen relative flex items-center justify-center overflow-hidden" id="birthday-section">
-    <div class="birthday-bg" style="background-image: url('bg1.jpg'); background-size: cover; background-position: center 30%;"></div>
-    <div class="bg-overlay"></div>
-    
-    <div class="relative z-10 text-center px-6 scroll-reveal">
-      <h1 class="fredoka text-7xl md:text-9xl font-black drop-shadow-lg text-white" style="text-shadow: 0 8px 20px rgba(0,0,0,0.15);">HAPPY BIRTHDAY!</h1>
+  <!-- MAIN CONTENT WRAPPER: everything below the envelope is hidden until envelope click -->
+  <div class="main-content-wrapper" id="mainContentWrapper">
+    <!-- ========== BIRTHDAY SPLASH ========== -->
+    <section class="min-h-screen relative flex items-center justify-center overflow-hidden" id="birthday-section">
+      <div class="birthday-bg" style="background-image: url('bg1.jpg'); background-size: cover; background-position: center 30%;"></div>
+      <div class="bg-overlay"></div>
       
-      <p class="caveat text-3xl md:text-5xl drop-shadow-lg mt-4 font-bold" style="color: #fef3c7; text-shadow: 0 4px 12px rgba(0,0,0,0.1);">to my favorite person 💕</p>
-      
-      <div class="mt-10 bg-white/25 backdrop-blur-xl p-6 rounded-3xl inline-block shadow-2xl border-2 border-white/20">
-        <span class="caveat text-2xl md:text-3xl font-bold text-white drop-shadow-md" style="text-shadow: 0 2px 8px rgba(0,0,0,0.1);">✨ every day with you is a memory to cherish. ✨</span>
+      <div class="relative z-10 text-center px-6 scroll-reveal">
+        <h1 class="fredoka text-7xl md:text-9xl font-black drop-shadow-lg text-white" style="text-shadow: 0 8px 20px rgba(0,0,0,0.15);">HAPPY BIRTHDAY!</h1>
+        
+        <p class="caveat text-3xl md:text-5xl drop-shadow-lg mt-4 font-bold" style="color: #fef3c7; text-shadow: 0 4px 12px rgba(0,0,0,0.1);">to my favorite person 💕</p>
+        
+        <div class="mt-10 bg-white/25 backdrop-blur-xl p-6 rounded-3xl inline-block shadow-2xl border-2 border-white/20">
+          <span class="caveat text-2xl md:text-3xl font-bold text-white drop-shadow-md" style="text-shadow: 0 2px 8px rgba(0,0,0,0.1);">✨ every day with you is a memory to cherish. ✨</span>
+        </div>
       </div>
-    </div>
-    
-    <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-  </section>
+      
+      <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    </section>
 
-  <!-- ========== LETTER + PHOTOS SECTION ========== -->
-  <section class="py-24 px-5 relative" style="background: linear-gradient(135deg, #fffbfe, #fce7f3);">
-    <div class="absolute top-8 left-8 text-7xl opacity-15 rotate-12 float-icon">📌</div>
-    <div class="absolute bottom-8 right-8 text-6xl opacity-15 rotate-12 float-icon" style="animation-delay: 1.2s;">🧷</div>
-    
-    <div class="flex flex-col lg:flex-row items-center justify-center gap-12 max-w-7xl mx-auto">
-      <!-- Photo Column -->
-      <div class="flex flex-col gap-8 w-full lg:w-1/3">
-        <!-- Photo 1 -->
-        <div class="polaroid self-start stagger-left delay-1 image-hover" style="transform: rotate(-4deg);">
-          <div class="scrapbook-tape" style="left: 15px;"></div>
-          <img src="sweet.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Sweet moments">
-          <p class="block text-center caveat text-base mt-3 font-bold" style="color: var(--purple-main);">🍬 sweet moments</p>
-        </div>
-        
-        <!-- Photo 2 -->
-        <div class="polaroid self-end stagger-right delay-2 image-hover" style="transform: rotate(3deg);">
-          <div class="scrapbook-tape" style="left: 55px; width: 55px;"></div>
-          <img src="tawa.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Laughing together">
-          <p class="block text-center caveat text-base mt-3 font-bold" style="color: var(--purple-main);">🌈 laughing together</p>
-        </div>
-        
-        <!-- Photo 3 -->
-        <div class="polaroid hidden lg:block stagger-left delay-3 image-hover" style="transform: rotate(-1deg);">
-          <img src="golden.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Golden hour">
-          <p class="caveat text-base text-center block mt-2 font-bold" style="color: var(--purple-main);">🌅 golden hour love</p>
-        </div>
-      </div>
+    <!-- ========== LETTER + PHOTOS SECTION ========== -->
+    <section class="py-24 px-5 relative" style="background: linear-gradient(135deg, #fffbfe, #fce7f3);">
+      <div class="absolute top-8 left-8 text-7xl opacity-15 rotate-12 float-icon">📌</div>
+      <div class="absolute bottom-8 right-8 text-6xl opacity-15 rotate-12 float-icon" style="animation-delay: 1.2s;">🧷</div>
       
-      <!-- Letter -->
-      <div class="lg:w-2/3 max-w-2xl relative stagger-scale delay-4">
-        <div class="absolute -top-8 -left-8 text-7xl z-0 float-icon">📜</div>
-        <div class="bg-white/95 backdrop-blur-md rounded-[3rem] p-10 shadow-2xl border-3 border-purple-200 relative" style="transform: rotate(0.5deg);">
-          <div class="absolute -top-5 -right-4 text-5xl animate-pulse float-icon">💌</div>
-          
-          <h2 class="caveat text-5xl font-bold text-center mb-6" style="color: var(--purple-dark);">A letter just for you</h2>
-          
-          <p class="caveat text-xl md:text-2xl leading-relaxed font-medium" style="color: var(--purple-dark);">
-            My babey,<br><br>
-            I just wanted you to know that no matter what happens, I will always stay by your side—even when distance tries to keep us apart. I want to give you the very best in everything, because you deserve nothing less.<br><br>
-            I am so incredibly happy for you and so proud of everything you do. You are doing great, and you're doing your very best in all that you pursue. Your strength, your beauty, and your heart inspire me every single day.
-            <br><br>
-            Thank you for changing my life the moment I knew you. You are my love, my baby, my everything. I am truly blessed to have you in my life. 💜<br><br>
-            Forever yours,<br>
-            With all my love 💜 ✨
-          </p>
-          
-          <div class="mt-7 text-right"><span class="caveat text-3xl font-bold" style="color: var(--pink-main);">— Your sweetest babey</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== PORTRAIT SLIDESHOW ========== -->
-  <section class="py-24 px-5 relative overflow-hidden" style="background: linear-gradient(135deg, #faf5ff, #ffe6f5);">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden">
-      <div class="absolute top-12 left-8 text-8xl opacity-8 rotate-12 float-icon">🎞️</div>
-      <div class="absolute bottom-12 right-8 text-9xl opacity-8 -rotate-12 float-icon" style="animation-delay: 1.5s;">📷</div>
-    </div>
-    
-    <div class="relative z-10">
-      <h2 class="fredoka text-5xl md:text-6xl font-black text-center mb-2 scroll-reveal" style="color: var(--purple-dark);">✧ Our Little Gallery ✧</h2>
-      <p class="text-center caveat text-2xl mb-12 scroll-reveal" style="color: var(--purple-main);">♡ Gently flip through our beloved portrait moments ♡</p>
-      
-      <div class="slideshow-container scroll-reveal" id="slideshow">
-        <div class="photo-tape-slide"></div>
-        <div class="slideshow-inner" id="slideshowInner"></div>
-        <div class="nav-btn nav-prev" id="prevSlide"><i data-lucide="chevron-left" class="w-6 h-6"></i></div>
-        <div class="nav-btn nav-next" id="nextSlide"><i data-lucide="chevron-right" class="w-6 h-6"></i></div>
-        <div class="sticker-caption">✨ me and my favorite person ✨</div>
-        <div class="heart-badge">💜 I hope you like this babi</div>
-      </div>
-      
-      <div class="slideshow-dots" id="dotsContainer"></div>
-      
-      <div class="flex justify-center mt-10 scroll-reveal">
-        <span class="bg-white/80 backdrop-blur-md px-6 py-3 rounded-full caveat text-lg font-bold shadow-lg border-2 border-purple-200 flex gap-2 items-center" style="color: var(--purple-main);">📸 me & you</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== VIDEO + PHOTO SIDE ========== -->
-  <section class="py-24 px-5 relative overflow-hidden" style="background: linear-gradient(135deg, #fdeaff, #fce7f3);">
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full"></div>
-    
-    <h1 class="fredoka text-4xl md:text-6xl font-black text-center mb-12 drop-shadow-sm scroll-reveal" style="color: var(--purple-dark); text-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);">🎀 HAPPY BIRTHDAY, BABEY 🎀</h1>
-    
-    <div class="flex flex-col md:flex-row items-center justify-center gap-12 max-w-7xl mx-auto">
-      <!-- Photo -->
-      <div class="polaroid w-full md:w-72 shrink-0 relative scroll-reveal stagger-left delay-1 image-hover" style="transform: rotate(-3deg); background: linear-gradient(135deg, #fffbfe, #fef3c7);">
-        <div class="scrapbook-tape" style="left: 20px; top: -6px;"></div>
-        <img src="iu.png" class="w-full h-72 object-cover rounded-xl border-4 border-purple-300" alt="birthday queen" loading="lazy">
-        <p class="caveat text-center mt-3 text-xl font-bold" style="color: var(--purple-main);">✨ your twin ✨</p>
-      </div>
-      
-      <!-- Video Section -->
-      <div class="flex-1 w-full bg-white/95 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border-3 border-purple-200 scroll-reveal stagger-right delay-1">
-        <div class="flex items-center gap-2 mb-4">
-          <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border-2 border-purple-300" style="background: rgba(124, 58, 237, 0.1); color: var(--purple-dark);">🎵 birthday girl</span>
-          <span class="text-sm font-semibold caveat" style="color: var(--pink-main);">🎶 IU - Blueming</span>
-        </div>
-        
-        <div class="video-container rounded-3xl bg-black shadow-2xl mb-6">
-          <video id="birthdayVideo" preload="auto" autoplay muted loop playsinline>
-            <source src="video.mp4" type="video/mp4">
-            <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
-          </video>
-        </div>
-        
-        <div class="space-y-4">
-          <div class="progress-bar" id="video-progress-bar"><div class="progress-fill" id="video-progress-fill"></div></div>
-          
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center gap-3">
-              <button id="video-play-btn" class="control-btn"><i data-lucide="pause" class="w-5 h-5"></i></button>
-              <button id="video-mute-btn" class="control-btn"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
-              <div class="flex items-center gap-1 text-xs font-mono font-semibold px-3 py-2 rounded-full border-2 border-purple-200" style="background: rgba(124, 58, 237, 0.08); color: var(--purple-dark);">
-                <span id="video-current-time">0:00</span>
-                <span style="color: var(--purple-light);">/</span>
-                <span id="video-duration">0:00</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <i data-lucide="heart" class="w-5 h-5" style="color: var(--pink-main); fill: var(--pink-light);"></i>
-              <input type="range" id="video-volume" min="0" max="1" step="0.01" value="0.75" class="w-32 accent-purple-500 cursor-pointer">
-            </div>
+      <div class="flex flex-col lg:flex-row items-center justify-center gap-12 max-w-7xl mx-auto">
+        <!-- Photo Column -->
+        <div class="flex flex-col gap-8 w-full lg:w-1/3">
+          <!-- Photo 1 -->
+          <div class="polaroid self-start stagger-left delay-1 image-hover" style="transform: rotate(-4deg);">
+            <div class="scrapbook-tape" style="left: 15px;"></div>
+            <img src="sweet.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Sweet moments">
+            <p class="block text-center caveat text-base mt-3 font-bold" style="color: var(--purple-main);">🍬 sweet moments</p>
           </div>
           
-          <p class="text-center font-semibold caveat text-xl mt-4 drop-shadow-sm" style="color: var(--purple-dark);">💜 For the sweetest girl who stole my heart — this is for you. I love you. 💜</p>
+          <!-- Photo 2 -->
+          <div class="polaroid self-end stagger-right delay-2 image-hover" style="transform: rotate(3deg);">
+            <div class="scrapbook-tape" style="left: 55px; width: 55px;"></div>
+            <img src="tawa.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Laughing together">
+            <p class="block text-center caveat text-base mt-3 font-bold" style="color: var(--purple-main);">🌈 laughing together</p>
+          </div>
+          
+          <!-- Photo 3 -->
+          <div class="polaroid hidden lg:block stagger-left delay-3 image-hover" style="transform: rotate(-1deg);">
+            <img src="golden.jpg" class="w-full h-48 object-cover rounded-2xl" loading="lazy" alt="Golden hour">
+            <p class="caveat text-base text-center block mt-2 font-bold" style="color: var(--purple-main);">🌅 golden hour love</p>
+          </div>
+        </div>
+        
+      <!-- Letter: Now needs to be clicked to open (sealed) -->
+      <div class="lg:w-2/3 max-w-2xl relative stagger-scale delay-4">
+        <div class="absolute -top-8 -left-8 text-7xl z-0 float-icon">📜</div>
+        <div class="bg-white/95 backdrop-blur-md rounded-[3rem] p-10 shadow-2xl border-3 border-purple-200 relative letter-card" id="letterCard" style="transform: rotate(0.5deg);">
+          <div class="absolute -top-5 -right-4 text-5xl animate-pulse float-icon">💌</div>
+          
+          <!-- Inner letter content (initially visible but hidden behind overlay) -->
+          <div class="letter-content">
+            <h2 class="caveat text-5xl font-bold text-center mb-6" style="color: var(--purple-dark);">A letter just for you</h2>
+            <p class="caveat text-xl md:text-2xl leading-relaxed font-medium" style="color: var(--purple-dark);">
+              My babey,<br><br>
+              I just wanted you to know that no matter what happens, I will always stay by your side—even when distance tries to keep us apart. I want to give you the very best in everything, because you deserve nothing less.<br><br>
+              I am so incredibly happy for you and so proud of everything you do. You are doing great, and you're doing your very best in all that you pursue. Your strength, your beauty, and your heart inspire me every single day.
+              <br><br>
+              Thank you for changing my life the moment I knew you. You are my love, my baby, my everything. I am truly blessed to have you in my life. 💜<br><br>
+              Forever yours,<br>
+              With all my love 💜 ✨
+            </p>
+          </div>
+          
+          <!-- Sealed Overlay (click to open) -->
+          <div class="letter-seal-overlay" id="letterSealOverlay">
+            <div class="seal-stamp">
+              <span class="text-5xl">💖</span>
+            </div>
+            <div class="open-letter-text">✨ open the letter ✨</div>
+            <div class="caveat text-purple-400 text-sm mt-1">(click to read)</div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+    <!-- ========== PORTRAIT SLIDESHOW ========== -->
+    <section class="py-24 px-5 relative overflow-hidden" style="background: linear-gradient(135deg, #faf5ff, #ffe6f5);">
+      <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-12 left-8 text-8xl opacity-8 rotate-12 float-icon">🎞️</div>
+        <div class="absolute bottom-12 right-8 text-9xl opacity-8 -rotate-12 float-icon" style="animation-delay: 1.5s;">📷</div>
+      </div>
+      
+      <div class="relative z-10">
+        <h2 class="fredoka text-5xl md:text-6xl font-black text-center mb-2 scroll-reveal" style="color: var(--purple-dark);">✧ Our Little Gallery ✧</h2>
+        <p class="text-center caveat text-2xl mb-12 scroll-reveal" style="color: var(--purple-main);">♡ Gently flip through our beloved portrait moments ♡</p>
+        
+        <div class="slideshow-container scroll-reveal" id="slideshow">
+          <div class="photo-tape-slide"></div>
+          <div class="slideshow-inner" id="slideshowInner"></div>
+          <div class="nav-btn nav-prev" id="prevSlide"><i data-lucide="chevron-left" class="w-6 h-6"></i></div>
+          <div class="nav-btn nav-next" id="nextSlide"><i data-lucide="chevron-right" class="w-6 h-6"></i></div>
+          <div class="sticker-caption">✨ me and my favorite person ✨</div>
+          <div class="heart-badge">💜 I hope you like this babi</div>
+        </div>
+        
+        <div class="slideshow-dots" id="dotsContainer"></div>
+        
+        <div class="flex justify-center mt-10 scroll-reveal">
+          <span class="bg-white/80 backdrop-blur-md px-6 py-3 rounded-full caveat text-lg font-bold shadow-lg border-2 border-purple-200 flex gap-2 items-center" style="color: var(--purple-main);">📸 me & you</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIDEO + PHOTO SIDE ========== -->
+    <section class="py-24 px-5 relative overflow-hidden" style="background: linear-gradient(135deg, #fdeaff, #fce7f3);">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full"></div>
+      
+      <h1 class="fredoka text-4xl md:text-6xl font-black text-center mb-12 drop-shadow-sm scroll-reveal" style="color: var(--purple-dark); text-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);">🎀 HAPPY BIRTHDAY, BABEY 🎀</h1>
+      
+      <div class="flex flex-col md:flex-row items-center justify-center gap-12 max-w-7xl mx-auto">
+        <!-- Photo -->
+        <div class="polaroid w-full md:w-72 shrink-0 relative scroll-reveal stagger-left delay-1 image-hover" style="transform: rotate(-3deg); background: linear-gradient(135deg, #fffbfe, #fef3c7);">
+          <div class="scrapbook-tape" style="left: 20px; top: -6px;"></div>
+          <img src="iu.png" class="w-full h-72 object-cover rounded-xl border-4 border-purple-300" alt="birthday queen" loading="lazy">
+          <p class="caveat text-center mt-3 text-xl font-bold" style="color: var(--purple-main);">✨ your twin ✨</p>
+        </div>
+        
+        <!-- Video Section -->
+        <div class="flex-1 w-full bg-white/95 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border-3 border-purple-200 scroll-reveal stagger-right delay-1">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border-2 border-purple-300" style="background: rgba(124, 58, 237, 0.1); color: var(--purple-dark);">🎵 birthday girl</span>
+            <span class="text-sm font-semibold caveat" style="color: var(--pink-main);">🎶 IU - Blueming</span>
+          </div>
+          
+          <div class="video-container rounded-3xl bg-black shadow-2xl mb-6">
+            <video id="birthdayVideo" preload="auto" autoplay muted loop playsinline>
+              <source src="video.mp4" type="video/mp4">
+              <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+            </video>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="progress-bar" id="video-progress-bar"><div class="progress-fill" id="video-progress-fill"></div></div>
+            
+            <div class="flex items-center justify-between flex-wrap gap-3">
+              <div class="flex items-center gap-3">
+                <button id="video-play-btn" class="control-btn"><i data-lucide="pause" class="w-5 h-5"></i></button>
+                <button id="video-mute-btn" class="control-btn"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+                <div class="flex items-center gap-1 text-xs font-mono font-semibold px-3 py-2 rounded-full border-2 border-purple-200" style="background: rgba(124, 58, 237, 0.08); color: var(--purple-dark);">
+                  <span id="video-current-time">0:00</span>
+                  <span style="color: var(--purple-light);">/</span>
+                  <span id="video-duration">0:00</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <i data-lucide="heart" class="w-5 h-5" style="color: var(--pink-main); fill: var(--pink-light);"></i>
+                <input type="range" id="video-volume" min="0" max="1" step="0.01" value="0.75" class="w-32 accent-purple-500 cursor-pointer">
+              </div>
+            </div>
+            
+            <p class="text-center font-semibold caveat text-xl mt-4 drop-shadow-sm" style="color: var(--purple-dark);">💜 For the sweetest girl who stole my heart — this is for you. I love you. 💜</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <script>
-    // ========== ENVELOPE & CONFETTI ==========
+    // Letter open functionality: click on the seal overlay to reveal the letter content
+    const sealOverlay = document.getElementById('letterSealOverlay');
+    if (sealOverlay) {
+      sealOverlay.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.add('hidden');
+        // Optional: add a little confetti burst for fun when opening the letter
+        const miniConfetti = () => {
+          const container = document.getElementById('confetti-container');
+          if(!container) return;
+          for(let i=0; i<40; i++) {
+            let span = document.createElement('span');
+            span.textContent = ['💜','✨','💌','🌸','🎀'][Math.floor(Math.random()*5)];
+            span.style.cssText = `
+              position:absolute; 
+              left:${Math.random() * 100}%; 
+              top:${50 + Math.random() * 30}%; 
+              font-size:${1 + Math.random() * 1.5}rem; 
+              animation:confettiFall ${2 + Math.random() * 2}s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+              pointer-events:none; 
+              z-index:300;
+            `;
+            container.appendChild(span);
+          }
+          setTimeout(() => { if(container) container.innerHTML = ''; }, 2000);
+        };
+        miniConfetti();
+      });
+    }
+
+    // ========== ENVELOPE & CONFETTI + REVEAL MAIN CONTENT ==========
+    const mainContent = document.getElementById('mainContentWrapper');
+    let envelopeOpened = false;
+
     function openEnvelope() {
+      if(envelopeOpened) return;
+      envelopeOpened = true;
       const env = document.getElementById('envelope');
       if(env) env.classList.add('opened');
+      
+      // Reveal all hidden content (letter, photos, gallery, video, splash)
+      if(mainContent) {
+        mainContent.classList.add('reveal-main-content');
+      }
+      
       setTimeout(() => {
         document.getElementById('birthday-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         spawnConfetti();
+        // Also try to unmute video after content reveal if needed
+        if(video && video.muted && !unmuteTriggered) {
+          unmuteVideo();
+        }
       }, 800);
     }
+    
     document.getElementById('envelope')?.addEventListener('click', openEnvelope);
     
     function spawnConfetti() {
@@ -687,7 +820,7 @@
       setTimeout(() => { if(container) container.innerHTML = ''; }, 9000);
     }
 
-    // ========== SMOOTH SCROLL REVEAL ==========
+    // ========== SMOOTH SCROLL REVEAL (for after content appears) ==========
     const staggerElements = document.querySelectorAll('.stagger-left, .stagger-right, .stagger-scale, .stagger-reveal');
     const staggerObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -713,21 +846,37 @@
     revealElements.forEach(el => observer.observe(el));
     
     window.addEventListener('load', () => {
-      revealElements.forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if(rect.top < window.innerHeight - 120) {
-          el.classList.add('revealed');
-          observer.unobserve(el);
-        }
-      });
-      staggerElements.forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if(rect.top < window.innerHeight - 120) {
-          el.classList.add('revealed');
-          staggerObserver.unobserve(el);
+      // Only trigger initial check for visible elements, but hidden content remains hidden until envelope click
+      // Do not auto reveal main elements because wrapper is hidden initially.
+      // After envelope click, we could re-trigger but IntersectionObserver will handle when wrapper becomes visible.
+      // Force re-check when main content becomes visible.
+    });
+    
+    // When main content gets revealed, force re-run intersection observer to reveal any visible sections
+    const contentWrapper = document.getElementById('mainContentWrapper');
+    const observerForReveal = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if(mutation.attributeName === 'class' && contentWrapper.classList.contains('reveal-main-content')) {
+          // Once main content is visible, manually check all scroll-reveal elements inside
+          revealElements.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if(rect.top < window.innerHeight - 100) {
+              el.classList.add('revealed');
+              observer.unobserve(el);
+            }
+          });
+          staggerElements.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if(rect.top < window.innerHeight - 100) {
+              el.classList.add('revealed');
+              staggerObserver.unobserve(el);
+            }
+          });
+          observerForReveal.disconnect();
         }
       });
     });
+    observerForReveal.observe(contentWrapper, { attributes: true });
 
     // ========== PORTRAIT SLIDESHOW ==========
     const portraitMemories = [
@@ -751,6 +900,7 @@
     const dotsContainer = document.getElementById('dotsContainer');
     
     function buildSlideshow() {
+      if(!slideshowInner) return;
       slideshowInner.innerHTML = '';
       dotsContainer.innerHTML = '';
       portraitMemories.forEach((item, idx) => {
@@ -924,8 +1074,10 @@
     });
     
     window.addEventListener('load', () => { 
-      video.play().catch(e=>console.log("autoplay blocked")); 
-      video.volume = parseFloat(volumeSlider.value); 
+      if(video) {
+        video.play().catch(e=>console.log("autoplay blocked")); 
+        video.volume = parseFloat(volumeSlider.value); 
+      }
       setupGlobalUnmute(); 
       lucide.createIcons(); 
     });
